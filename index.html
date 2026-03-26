@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Question Bank – UT2</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #f5c518;
+    --accent2: #ff6b35;
+    --accent3: #4ade80;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,24,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,24,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 32px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(13,13,13,1) 0%, transparent 100%);
+  }
+  header .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: clamp(22px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    padding: 24px 16px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .q-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .q-btn:hover { border-color: var(--accent); color: var(--text); }
+  .q-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .q-btn .num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .q-btn.active .num { background: rgba(0,0,0,0.2); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    padding: 32px;
+    overflow-y: auto;
+    max-width: 900px;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    display: none;
+    animation: fadeSlide 0.3s ease;
+  }
+  .q-card.visible { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .q-number {
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    opacity: 0.15;
+    font-family: 'Space Mono', monospace;
+    flex-shrink: 0;
+  }
+  .q-title {
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 700;
+    line-height: 1.3;
+    padding-top: 10px;
+  }
+
+  /* ── OPTION TABS (A / B / C) ── */
+  .option-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .opt-tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .opt-tab:hover { border-color: var(--accent2); color: var(--text); }
+  .opt-tab.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+  .opt-tab.answer-tab.active {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: #000;
+  }
+  .opt-tab.html-tab.active {
+    background: #e44d26;
+    border-color: #e44d26;
+    color: #fff;
+  }
+  .opt-tab.css-tab.active {
+    background: #264de4;
+    border-color: #264de4;
+    color: #fff;
+  }
+
+  .opt-panel { display: none; }
+  .opt-panel.visible { display: block; animation: fadeSlide 0.25s ease; }
+
+  /* ── ANSWER BOX ── */
+  .answer-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .answer-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent3);
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .answer-box p { margin-bottom: 12px; color: #ccc; }
+  .answer-box ul, .answer-box ol {
+    padding-left: 20px;
+    color: #ccc;
+    margin-bottom: 12px;
+  }
+  .answer-box li { margin-bottom: 6px; }
+  .answer-box strong { color: var(--accent); }
+  .answer-box .highlight {
+    background: rgba(245,197,24,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  /* ── CODE PANELS ── */
+  .code-panel {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #111;
+  }
+  .code-header .lang-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+  .lang-badge.html { color: #e44d26; }
+  .lang-badge.css  { color: #264de4; }
+  .dots { display: flex; gap: 5px; }
+  .dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dots span:nth-child(1) { background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+
+  pre {
+    background: #0a0a0a;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 0;
+  }
+  code {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+
+  /* syntax highlight colors */
+  .kw  { color: #ff7b72; } /* keywords */
+  .sel { color: #79c0ff; } /* selectors */
+  .prop{ color: #d2a8ff; } /* properties */
+  .val { color: #a5d6ff; } /* values */
+  .str { color: #a8ff90; } /* strings */
+  .cm  { color: #8b949e; font-style: italic; } /* comments */
+  .tag { color: #7ee787; } /* html tags */
+  .attr{ color: #79c0ff; } /* attributes */
+  .atv { color: #a8ff90; } /* attribute values */
+
+  /* ── PREVIEW ── */
+  .preview-box {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .preview-header {
+    background: #111;
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 2px;
+  }
+  iframe {
+    width: 100%;
+    border: none;
+    min-height: 160px;
+    background: #fff;
+  }
+
+  /* ── NAV ── */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn.primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .nav-btn.primary:hover { opacity: 0.85; }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 20px 16px; }
+    .q-number { font-size: 48px; }
+  }
+
+  /* scroll bar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:7%"></div></div>
+
+<header>
+  <div class="tag">Control Systems · UT2</div>
+  <h1>Question <span>Bank</span></h1>
+  <p>// 15 questions · Pick a question · Study each section</p>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Questions</div>
+    <div id="qList"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainArea">
+    <!-- cards injected by JS -->
+  </main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const questions = [
+  {
+    id: 1,
+    title: "Define the significance of Neutral Zone",
+    answer: `
+      <h3>// NEUTRAL ZONE</h3>
+      <p>The <strong>Neutral Zone</strong> (also called Dead Zone or Dead Band) is the range of input values for which the controller does NOT produce any output change.</p>
+      <p>In control systems, it is the band of error around the set point within which no corrective action is taken by the controller.</p>
+      <div class="highlight">Neutral Zone = Range where Output = 0 even if Error ≠ 0</div>
+      <p><strong>Significance:</strong></p>
+      <ul>
+        <li>Prevents unnecessary and rapid switching of the controller (hunting).</li>
+        <li>Reduces wear on actuators and mechanical components.</li>
+        <li>Improves stability by avoiding oscillations near the set point.</li>
+        <li>Used widely in ON-OFF (two-position) controllers like thermostats.</li>
+      </ul>
+      <p><strong>Example:</strong> A thermostat set to 25°C with a neutral zone of ±1°C will only act when temperature goes below 24°C or above 26°C.</p>
+    `,
+    html: `<!-- Neutral Zone Visualizer -->
+<div class="container">
+  <h2>Neutral Zone Demo</h2>
+  <div class="zone-bar">
+    <div class="zone dead">DEAD ZONE<br>No Output</div>
+    <div class="zone active lo">Output ON<br>(Below)</div>
+    <div class="zone active hi">Output ON<br>(Above)</div>
+    <div class="pointer" id="ptr">▲</div>
+  </div>
+  <input type="range" id="slider" min="-10" max="10" value="0">
+  <p id="status">Error = 0 → No Action</p>
+</div>`,
+    css: `body { font-family: sans-serif; display:flex;
+  justify-content:center; align-items:center;
+  height:100vh; background:#f0f4f8; margin:0; }
+.container { text-align:center; width:340px; }
+h2 { margin-bottom:20px; color:#333; }
+.zone-bar {
+  display:flex; height:60px; border-radius:8px;
+  overflow:hidden; margin-bottom:16px;
+  border:2px solid #ddd; position:relative;
+}
+.zone {
+  display:flex; align-items:center;
+  justify-content:center; font-size:11px;
+  font-weight:bold; padding:4px;
+  text-align:center; line-height:1.3;
+}
+.dead { flex:2; background:#e2e8f0; color:#555; }
+.lo   { flex:1; background:#fca5a5; color:#7f1d1d; order:-1; }
+.hi   { flex:1; background:#fca5a5; color:#7f1d1d; }
+input[type=range] { width:100%; cursor:pointer; }
+#status {
+  margin-top:12px; font-weight:bold; font-size:14px;
+  color:#1e40af; background:#eff6ff;
+  padding:8px; border-radius:6px;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;background:#f0f4f8;margin:0}
+.container{text-align:center;width:300px}
+h2{margin-bottom:16px;color:#333;font-size:18px}
+.zone-bar{display:flex;height:50px;border-radius:8px;overflow:hidden;margin-bottom:12px;border:2px solid #ddd}
+.zone{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;padding:4px;text-align:center;line-height:1.3}
+.dead{flex:2;background:#e2e8f0;color:#555}
+.lo{flex:1;background:#fca5a5;color:#7f1d1d;order:-1}
+.hi{flex:1;background:#fca5a5;color:#7f1d1d}
+input[type=range]{width:100%;cursor:pointer}
+#status{margin-top:10px;font-weight:bold;font-size:13px;color:#1e40af;background:#eff6ff;padding:8px;border-radius:6px}
+</style>
+<div class="container">
+<h2>Neutral Zone Demo</h2>
+<div class="zone-bar">
+<div class="zone lo">ON<br>(Low)</div>
+<div class="zone dead">DEAD ZONE</div>
+<div class="zone hi">ON<br>(High)</div>
+</div>
+<input type="range" id="s" min="-10" max="10" value="0" oninput="update(this.value)">
+<p id="st">Error = 0 → No Action</p>
+</div>
+<script>
+function update(v){
+  var s=document.getElementById('st');
+  if(v>2){s.textContent='Error = +'+v+' → Output ON (cooling)';s.style.color='#dc2626';}
+  else if(v<-2){s.textContent='Error = '+v+' → Output ON (heating)';s.style.color='#7c3aed';}
+  else{s.textContent='Error = '+v+' → Dead Zone — No Action';s.style.color='#1e40af';}
+}
+<\/script>`
+  },
+
+  {
+    id: 2,
+    title: "State Routh's Stability Criterion",
+    answer: `
+      <h3>// ROUTH'S STABILITY CRITERION</h3>
+      <p>Routh's criterion determines stability of a system <strong>without solving the characteristic equation</strong>.</p>
+      <div class="highlight">Necessary & Sufficient: All elements in the FIRST COLUMN of Routh's Array must have the SAME SIGN.</div>
+      <p><strong>Rules:</strong></p>
+      <ul>
+        <li>If all first-column elements are positive → System is <strong>Stable</strong>.</li>
+        <li>If there are sign changes in first column → System is <strong>Unstable</strong>.</li>
+        <li>Number of sign changes = Number of roots in the Right Half Plane (RHP).</li>
+        <li>If a first-column element is zero, replace it with a small positive ε and continue.</li>
+      </ul>
+      <p><strong>How to build Routh Array:</strong></p>
+      <p>For characteristic equation: aₙsⁿ + aₙ₋₁sⁿ⁻¹ + ... + a₀ = 0</p>
+      <p>Arrange coefficients in two rows, then calculate subsequent rows using the cross-multiplication formula.</p>
+    `,
+    html: `<!-- Routh Array Visualizer -->
+<div class="container">
+  <h2>Routh's Array — Sign Check</h2>
+  <p class="sub">Characteristic eq: s³ + 2s² + 4s + 8</p>
+  <table>
+    <tr><th>s³</th><td class="pos">1</td><td class="pos">4</td></tr>
+    <tr><th>s²</th><td class="pos">2</td><td class="pos">8</td></tr>
+    <tr><th>s¹</th><td class="pos">0</td><td class="zero">0</td></tr>
+    <tr><th>s⁰</th><td class="pos">8</td><td></td></tr>
+  </table>
+  <div id="result" class="result">Marginally Stable — first column has zero</div>
+</div>`,
+    css: `body { font-family:sans-serif; display:flex;
+  justify-content:center; align-items:center;
+  height:100vh; background:#0f172a; margin:0; color:#e2e8f0; }
+.container { text-align:center; }
+h2 { color:#38bdf8; margin-bottom:6px; }
+.sub { color:#94a3b8; margin-bottom:20px; font-size:13px; }
+table { margin: 0 auto 20px; border-collapse:collapse; }
+th, td {
+  padding: 10px 20px; border:1px solid #334155;
+  font-size:16px; font-weight:bold; }
+th { background:#1e293b; color:#94a3b8; }
+.pos  { color:#4ade80; background:#052e16aa; }
+.neg  { color:#f87171; background:#450a0aaa; }
+.zero { color:#facc15; background:#42260588; }
+.result {
+  padding:12px 24px; border-radius:8px;
+  background:#1e293b; font-weight:bold;
+  border:1px solid #38bdf8; color:#38bdf8; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;background:#0f172a;margin:0;color:#e2e8f0}
+.container{text-align:center}
+h2{color:#38bdf8;margin-bottom:6px}
+.sub{color:#94a3b8;margin-bottom:16px;font-size:12px}
+table{margin:0 auto 16px;border-collapse:collapse}
+th,td{padding:8px 16px;border:1px solid #334155;font-size:14px;font-weight:bold}
+th{background:#1e293b;color:#94a3b8}
+.pos{color:#4ade80;background:#052e1688}
+.zero{color:#facc15;background:#42260588}
+.result{padding:10px 20px;border-radius:8px;background:#1e293b;font-weight:bold;border:1px solid #38bdf8;color:#38bdf8;font-size:13px}
+</style>
+<div class="container">
+<h2>Routh's Array</h2>
+<p class="sub">s³ + 2s² + 4s + 8 = 0</p>
+<table>
+<tr><th>s³</th><td class="pos">1</td><td class="pos">4</td></tr>
+<tr><th>s²</th><td class="pos">2</td><td class="pos">8</td></tr>
+<tr><th>s¹</th><td class="zero">0</td><td></td></tr>
+<tr><th>s⁰</th><td class="pos">8</td><td></td></tr>
+</table>
+<div class="result">→ Marginally Stable (zero in first col)</div>
+</div>`
+  },
+
+  {
+    id: 3,
+    title: "Define Servo System — Draw its Block Diagram",
+    answer: `
+      <h3>// SERVO SYSTEM</h3>
+      <p>A <strong>Servo System</strong> (Servomechanism) is a feedback control system where the output is a mechanical position, velocity, or acceleration that is automatically controlled to follow a reference input.</p>
+      <p><strong>Key Characteristics:</strong></p>
+      <ul>
+        <li>It is a <strong>closed-loop</strong> system.</li>
+        <li>The output (position/speed) is continuously compared with the reference.</li>
+        <li>The error drives the motor to reduce the difference to zero.</li>
+        <li>Used in radar systems, robots, CNC machines, autopilot systems.</li>
+      </ul>
+      <div class="highlight">Reference → Error Detector → Controller → Actuator (Motor) → Plant → Output ↺ Feedback</div>
+      <p><strong>Types:</strong> DC Servo, AC Servo, Positional Servo, Velocity Servo.</p>
+    `,
+    html: `<!-- Servo System Block Diagram -->
+<div class="servo-diagram">
+  <div class="block ref">Reference<br><small>r(t)</small></div>
+  <div class="arrow">→</div>
+  <div class="block circle">Σ<br><small>Error</small></div>
+  <div class="arrow">→</div>
+  <div class="block ctrl">Controller</div>
+  <div class="arrow">→</div>
+  <div class="block act">Actuator<br><small>Motor</small></div>
+  <div class="arrow">→</div>
+  <div class="block plant">Plant</div>
+  <div class="arrow">→</div>
+  <div class="block out">Output<br><small>c(t)</small></div>
+  <div class="feedback-line">
+    ←————————— Feedback Sensor ——————
+  </div>
+</div>`,
+    css: `body {
+  font-family: sans-serif;
+  display: flex; align-items: center;
+  justify-content: center;
+  min-height: 100vh; background: #f8fafc;
+  flex-direction: column;
+}
+.servo-diagram {
+  display: flex; align-items: center;
+  flex-wrap: wrap; gap: 4px;
+  padding: 20px; max-width: 700px;
+}
+.block {
+  padding: 10px 14px; border-radius: 8px;
+  text-align: center; font-size: 12px;
+  font-weight: bold; min-width: 70px;
+}
+.ref   { background: #dbeafe; color: #1e40af; border:2px solid #3b82f6; }
+.circle { background: #fef9c3; color: #713f12; border:2px solid #eab308; border-radius:50%; width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex-direction:column; }
+.ctrl  { background: #e0e7ff; color: #3730a3; border:2px solid #6366f1; }
+.act   { background: #fce7f3; color: #9d174d; border:2px solid #ec4899; }
+.plant { background: #d1fae5; color: #065f46; border:2px solid #10b981; }
+.out   { background: #ffedd5; color: #7c2d12; border:2px solid #f97316; }
+.arrow { font-size: 18px; color: #64748b; display:flex;align-items:center; }
+.feedback-line {
+  width: 100%; text-align: center;
+  margin-top: 8px; font-size: 12px;
+  color: #dc2626; font-weight: bold;
+  border: 2px dashed #dc2626; border-radius: 8px;
+  padding: 6px;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f8fafc;flex-direction:column;padding:16px}
+.servo-diagram{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:12px;max-width:600px;justify-content:center}
+.block{padding:8px 12px;border-radius:8px;text-align:center;font-size:11px;font-weight:bold;min-width:60px}
+.ref{background:#dbeafe;color:#1e40af;border:2px solid #3b82f6}
+.circle{background:#fef9c3;color:#713f12;border:2px solid #eab308;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ctrl{background:#e0e7ff;color:#3730a3;border:2px solid #6366f1}
+.act{background:#fce7f3;color:#9d174d;border:2px solid #ec4899}
+.plant{background:#d1fae5;color:#065f46;border:2px solid #10b981}
+.out{background:#ffedd5;color:#7c2d12;border:2px solid #f97316}
+.arrow{font-size:16px;color:#64748b;display:flex;align-items:center}
+.fb{width:100%;text-align:center;margin-top:8px;font-size:11px;color:#dc2626;font-weight:bold;border:2px dashed #dc2626;border-radius:8px;padding:6px}
+</style>
+<div class="servo-diagram">
+<div class="block ref">Ref<br><small>r(t)</small></div>
+<div class="arrow">→</div>
+<div class="block circle">Σ</div>
+<div class="arrow">→</div>
+<div class="block ctrl">Controller</div>
+<div class="arrow">→</div>
+<div class="block act">Motor</div>
+<div class="arrow">→</div>
+<div class="block plant">Plant</div>
+<div class="arrow">→</div>
+<div class="block out">Output</div>
+<div class="fb">←—————— Feedback Sensor ——————</div>
+</div>`
+  },
+
+  {
+    id: 4,
+    title: "List Different Modes of Control Action",
+    answer: `
+      <h3>// MODES OF CONTROL ACTION</h3>
+      <p>The <strong>mode of control action</strong> defines how a controller responds to an error signal.</p>
+      <p><strong>Main Modes:</strong></p>
+      <ul>
+        <li><strong>Two-Position (ON-OFF):</strong> Output is either fully ON or fully OFF. Simple, cheap. E.g. thermostat.</li>
+        <li><strong>Proportional (P):</strong> Output ∝ Error. Fast but has steady-state error (offset).</li>
+        <li><strong>Integral (I):</strong> Output ∝ ∫Error·dt. Eliminates steady-state error but slow response.</li>
+        <li><strong>Derivative (D):</strong> Output ∝ dError/dt. Predicts future error, improves stability. Cannot be used alone.</li>
+        <li><strong>PI Controller:</strong> P + I. Eliminates offset, good for slow processes.</li>
+        <li><strong>PD Controller:</strong> P + D. Faster response, reduces overshoot.</li>
+        <li><strong>PID Controller:</strong> P + I + D. Most widely used — fast, stable, zero steady-state error.</li>
+      </ul>
+      <div class="highlight">PID = Best of all three → Fast + Stable + No Offset</div>
+    `,
+    html: `<!-- Control Modes Cards -->
+<div class="grid">
+  <div class="card onoff">
+    <h3>ON/OFF</h3>
+    <p>Simplest. Output = Full ON or Full OFF.</p>
+    <span class="badge">Two-Position</span>
+  </div>
+  <div class="card p">
+    <h3>P Control</h3>
+    <p>Output = Kp × Error. Simple, fast.</p>
+    <span class="badge">Proportional</span>
+  </div>
+  <div class="card pi">
+    <h3>PI Control</h3>
+    <p>P + I. No steady-state error.</p>
+    <span class="badge">P + I</span>
+  </div>
+  <div class="card pid">
+    <h3>PID Control</h3>
+    <p>Best: Fast + Stable + No offset!</p>
+    <span class="badge">★ Most Used</span>
+  </div>
+</div>`,
+    css: `body {
+  font-family: sans-serif;
+  display:flex; justify-content:center;
+  align-items:center; min-height:100vh;
+  background:#0f172a; margin:0;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2, 160px);
+  gap:12px; padding:16px;
+}
+.card {
+  padding:16px; border-radius:12px;
+  color:#fff; text-align:center;
+}
+.card h3 { margin-bottom:6px; font-size:16px; }
+.card p  { font-size:12px; opacity:0.85; margin-bottom:10px; }
+.badge {
+  display:inline-block; font-size:10px;
+  background:rgba(255,255,255,0.2);
+  padding:3px 8px; border-radius:20px;
+  font-weight:bold;
+}
+.onoff { background:linear-gradient(135deg,#374151,#1f2937); }
+.p     { background:linear-gradient(135deg,#1d4ed8,#1e40af); }
+.pi    { background:linear-gradient(135deg,#059669,#065f46); }
+.pid   { background:linear-gradient(135deg,#d97706,#92400e); }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#0f172a;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,150px);gap:10px;padding:12px}
+.card{padding:14px;border-radius:12px;color:#fff;text-align:center}
+.card h3{margin-bottom:4px;font-size:14px}
+.card p{font-size:11px;opacity:.85;margin-bottom:8px}
+.badge{display:inline-block;font-size:9px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:20px;font-weight:bold}
+.onoff{background:linear-gradient(135deg,#374151,#1f2937)}
+.p{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+.pi{background:linear-gradient(135deg,#059669,#065f46)}
+.pid{background:linear-gradient(135deg,#d97706,#92400e)}
+</style>
+<div class="grid">
+<div class="card onoff"><h3>ON/OFF</h3><p>Simplest mode.</p><span class="badge">Two-Position</span></div>
+<div class="card p"><h3>P Control</h3><p>Kp × Error</p><span class="badge">Proportional</span></div>
+<div class="card pi"><h3>PI Control</h3><p>No offset!</p><span class="badge">P + I</span></div>
+<div class="card pid"><h3>PID Control</h3><p>Best choice!</p><span class="badge">★ Most Used</span></div>
+</div>`
+  },
+
+  {
+    id: 5,
+    title: "State the Equation of P and I Controller",
+    answer: `
+      <h3>// P AND I CONTROLLER EQUATIONS</h3>
+      <p><strong>Proportional (P) Controller:</strong></p>
+      <div class="highlight">u(t) = Kp × e(t)</div>
+      <p>Where: Kp = Proportional gain, e(t) = error signal, u(t) = controller output.</p>
+      <p>The output is directly proportional to the error. Higher Kp = faster response but more overshoot.</p>
+      <p><strong>Integral (I) Controller:</strong></p>
+      <div class="highlight">u(t) = Ki × ∫e(t) dt</div>
+      <p>Where: Ki = Integral gain = 1/Ti (Ti = Integral time/Reset time).</p>
+      <p>The output is proportional to the accumulated error over time. It eliminates steady-state error (offset) completely.</p>
+      <p><strong>Transfer Functions:</strong></p>
+      <ul>
+        <li>P Controller: G(s) = Kp</li>
+        <li>I Controller: G(s) = Ki/s = 1/(Ti·s)</li>
+      </ul>
+    `,
+    html: `<!-- P and I Controller Equation Display -->
+<div class="eq-container">
+  <div class="eq-card p-ctrl">
+    <div class="eq-title">P Controller</div>
+    <div class="formula">u(t) = K<sub>p</sub> · e(t)</div>
+    <div class="tf">G(s) = K<sub>p</sub></div>
+    <div class="desc">Output ∝ Current Error</div>
+    <input type="range" id="kp" min="1" max="10" value="3">
+    <div class="kp-val">Kp = <span id="kpVal">3</span></div>
+  </div>
+  <div class="eq-card i-ctrl">
+    <div class="eq-title">I Controller</div>
+    <div class="formula">u(t) = K<sub>i</sub> ∫e(t)dt</div>
+    <div class="tf">G(s) = K<sub>i</sub>/s</div>
+    <div class="desc">Output ∝ Accumulated Error</div>
+    <div class="tag-badge">Eliminates Offset ✓</div>
+  </div>
+</div>`,
+    css: `body {
+  font-family: serif;
+  display:flex; align-items:center;
+  justify-content:center; min-height:100vh;
+  background:#1a1a2e; margin:0;
+}
+.eq-container { display:flex; gap:20px; flex-wrap:wrap; padding:16px; }
+.eq-card {
+  padding:24px; border-radius:16px;
+  text-align:center; min-width:200px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.p-ctrl { background:linear-gradient(160deg,#0ea5e9,#075985); color:#fff; }
+.i-ctrl { background:linear-gradient(160deg,#8b5cf6,#4c1d95); color:#fff; }
+.eq-title { font-size:13px; opacity:0.7; letter-spacing:2px; margin-bottom:12px; }
+.formula {
+  font-size:24px; font-weight:bold;
+  background:rgba(255,255,255,0.1);
+  padding:10px; border-radius:8px; margin-bottom:10px;
+}
+.tf { font-size:13px; opacity:0.8; margin-bottom:8px; }
+.desc { font-size:12px; opacity:0.7; margin-bottom:12px; }
+input[type=range] { width:100%; }
+.kp-val { font-size:13px; margin-top:6px; font-weight:bold; }
+.tag-badge {
+  display:inline-block; background:rgba(255,255,255,0.2);
+  padding:4px 12px; border-radius:20px; font-size:12px;
+  font-weight:bold;
+}`,
+    preview: `<style>
+body{font-family:serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#1a1a2e;margin:0}
+.eq-container{display:flex;gap:16px;flex-wrap:wrap;padding:12px}
+.eq-card{padding:20px;border-radius:16px;text-align:center;min-width:160px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.p-ctrl{background:linear-gradient(160deg,#0ea5e9,#075985);color:#fff}
+.i-ctrl{background:linear-gradient(160deg,#8b5cf6,#4c1d95);color:#fff}
+.eq-title{font-size:11px;opacity:.7;letter-spacing:2px;margin-bottom:10px}
+.formula{font-size:18px;font-weight:bold;background:rgba(255,255,255,.1);padding:8px;border-radius:8px;margin-bottom:8px}
+.tf{font-size:11px;opacity:.8;margin-bottom:6px}
+.desc{font-size:11px;opacity:.7}
+.tag-badge{display:inline-block;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold;margin-top:8px}
+</style>
+<div class="eq-container">
+<div class="eq-card p-ctrl">
+<div class="eq-title">P CONTROLLER</div>
+<div class="formula">u(t) = Kp · e(t)</div>
+<div class="tf">G(s) = Kp</div>
+<div class="desc">Output ∝ Current Error</div>
+</div>
+<div class="eq-card i-ctrl">
+<div class="eq-title">I CONTROLLER</div>
+<div class="formula">u(t) = Ki ∫e dt</div>
+<div class="tf">G(s) = Ki/s</div>
+<div class="tag-badge">Eliminates Offset ✓</div>
+</div>
+</div>`
+  },
+
+  {
+    id: 6,
+    title: "Define Absolute Stability and Relative Stability",
+    answer: `
+      <h3>// STABILITY TYPES</h3>
+      <p><strong>i) Absolute Stability:</strong></p>
+      <p>A system is absolutely stable if its output remains <strong>bounded for any bounded input</strong> (BIBO Stability) and the system ultimately settles to a steady value.</p>
+      <ul>
+        <li>All poles of transfer function lie in the <strong>Left Half of the S-Plane (LHP)</strong>.</li>
+        <li>No poles on the jω-axis or in the Right Half Plane (RHP).</li>
+        <li>It is a YES/NO question — stable or unstable.</li>
+      </ul>
+      <p><strong>ii) Relative Stability:</strong></p>
+      <p>Relative stability compares how stable one system is compared to another, based on <strong>settling time or damping ratio</strong>.</p>
+      <ul>
+        <li>A system with <strong>shorter settling time</strong> is relatively MORE stable.</li>
+        <li>Measured by how far the poles are from the jω-axis in the LHP.</li>
+        <li>Poles further into LHP = more stable (faster settling).</li>
+      </ul>
+      <div class="highlight">Absolute: Is it stable? | Relative: How much more/less stable than another?</div>
+    `,
+    html: `<!-- S-Plane Stability Visualizer -->
+<div class="s-plane-container">
+  <div class="s-plane">
+    <div class="axis-label jw">jω</div>
+    <div class="axis-label sigma">σ</div>
+    <div class="lhp">
+      <div class="lhp-label">LHP<br>✓ Stable</div>
+      <div class="pole stable" title="Stable Pole">●</div>
+    </div>
+    <div class="rhp">
+      <div class="rhp-label">RHP<br>✗ Unstable</div>
+      <div class="pole unstable" title="Unstable Pole">●</div>
+    </div>
+    <div class="jw-axis"></div>
+    <div class="sigma-axis"></div>
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif; display:flex;
+  justify-content:center; align-items:center;
+  min-height:100vh; background:#111827; margin:0;
+}
+.s-plane-container { padding:20px; }
+.s-plane {
+  width:320px; height:260px;
+  border:2px solid #374151; border-radius:12px;
+  background:#1f2937; position:relative;
+  display:flex; overflow:hidden;
+}
+.lhp,.rhp { flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.lhp { background:#052e16aa; border-right:2px solid #4ade80; }
+.rhp { background:#450a0aaa; }
+.lhp-label { color:#4ade80; font-size:13px; font-weight:bold; text-align:center; margin-bottom:16px; }
+.rhp-label { color:#f87171; font-size:13px; font-weight:bold; text-align:center; margin-bottom:16px; }
+.pole { font-size:24px; }
+.stable   { color:#4ade80; }
+.unstable { color:#f87171; }
+.axis-label {
+  position:absolute; font-size:12px;
+  font-weight:bold; color:#9ca3af;
+}
+.jw    { top:4px; left:50%; transform:translateX(-50%); }
+.sigma { right:8px; top:50%; transform:translateY(-50%); }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#111827;margin:0}
+.s-plane{width:280px;height:200px;border:2px solid #374151;border-radius:12px;background:#1f2937;position:relative;display:flex;overflow:hidden}
+.lhp,.rhp{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.lhp{background:#052e1688;border-right:2px solid #4ade80}
+.rhp{background:#450a0a88}
+.lhp-label{color:#4ade80;font-size:12px;font-weight:bold;text-align:center}
+.rhp-label{color:#f87171;font-size:12px;font-weight:bold;text-align:center}
+.pole{font-size:22px}
+.stable{color:#4ade80}
+.unstable{color:#f87171}
+</style>
+<div class="s-plane">
+<div class="lhp"><div class="lhp-label">LHP<br>✓ Stable</div><div class="pole stable">●</div></div>
+<div class="rhp"><div class="rhp-label">RHP<br>✗ Unstable</div><div class="pole unstable">●</div></div>
+</div>`
+  },
+
+  {
+    id: 7,
+    title: "Compare PD and PID Controller",
+    answer: `
+      <h3>// PD vs PID COMPARISON</h3>
+      <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:14px">
+        <tr style="background:rgba(245,197,24,0.1)">
+          <th style="padding:10px;text-align:left;border:1px solid #333;color:#f5c518">Parameter</th>
+          <th style="padding:10px;text-align:left;border:1px solid #333;color:#4ade80">PD Controller</th>
+          <th style="padding:10px;text-align:left;border:1px solid #333;color:#60a5fa">PID Controller</th>
+        </tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Equation</td><td style="padding:8px;border:1px solid #222">Kp·e + Kd·de/dt</td><td style="padding:8px;border:1px solid #222">Kp·e + Ki·∫e·dt + Kd·de/dt</td></tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Steady-state Error</td><td style="padding:8px;border:1px solid #222;color:#f87171">Not eliminated</td><td style="padding:8px;border:1px solid #222;color:#4ade80">Eliminated ✓</td></tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Overshoot</td><td style="padding:8px;border:1px solid #222">Reduced</td><td style="padding:8px;border:1px solid #222">Reduced + Faster</td></tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Speed of Response</td><td style="padding:8px;border:1px solid #222">Fast</td><td style="padding:8px;border:1px solid #222">Fastest</td></tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Noise Sensitivity</td><td style="padding:8px;border:1px solid #222;color:#facc15">High</td><td style="padding:8px;border:1px solid #222;color:#facc15">High</td></tr>
+        <tr><td style="padding:8px;border:1px solid #222;color:#888">Application</td><td style="padding:8px;border:1px solid #222">Fast systems</td><td style="padding:8px;border:1px solid #222">Most industrial</td></tr>
+      </table>
+    `,
+    html: `<!-- PD vs PID Comparison Cards -->
+<div class="compare">
+  <div class="ctrl-card pd">
+    <h2>PD Controller</h2>
+    <div class="formula">u = Kp·e + Kd·<sup>de</sup>/<sub>dt</sub></div>
+    <ul>
+      <li>✓ Reduces overshoot</li>
+      <li>✓ Improves speed</li>
+      <li>✗ Has steady-state error</li>
+      <li>✗ Noise sensitive</li>
+    </ul>
+    <div class="use">Used: High-speed systems</div>
+  </div>
+  <div class="ctrl-card pid">
+    <h2>PID Controller ★</h2>
+    <div class="formula">u = Kp·e + Ki·∫e + Kd·de/dt</div>
+    <ul>
+      <li>✓ No steady-state error</li>
+      <li>✓ Fast + Stable</li>
+      <li>✓ Best overall performance</li>
+      <li>✗ Complex to tune</li>
+    </ul>
+    <div class="use">Used: Industrial processes</div>
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#f1f5f9;margin:0;
+}
+.compare { display:flex; gap:16px; flex-wrap:wrap; padding:16px; }
+.ctrl-card {
+  width:200px; padding:20px; border-radius:16px;
+  color:#fff; box-shadow:0 8px 24px rgba(0,0,0,0.2);
+}
+.pd  { background:linear-gradient(160deg,#0369a1,#0c4a6e); }
+.pid { background:linear-gradient(160deg,#15803d,#052e16); }
+h2 { font-size:18px; margin-bottom:12px; }
+.formula {
+  background:rgba(255,255,255,0.15);
+  padding:8px; border-radius:8px;
+  margin-bottom:12px; font-size:14px; text-align:center;
+}
+ul { padding-left:0; list-style:none; font-size:13px; line-height:2; }
+.use {
+  margin-top:12px; font-size:11px;
+  background:rgba(255,255,255,0.1);
+  padding:6px 10px; border-radius:6px;
+  font-weight:bold; letter-spacing:0.5px;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f1f5f9;margin:0}
+.compare{display:flex;gap:14px;flex-wrap:wrap;padding:12px}
+.ctrl-card{width:180px;padding:16px;border-radius:16px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.pd{background:linear-gradient(160deg,#0369a1,#0c4a6e)}
+.pid{background:linear-gradient(160deg,#15803d,#052e16)}
+h2{font-size:16px;margin-bottom:10px}
+.formula{background:rgba(255,255,255,.15);padding:6px;border-radius:8px;margin-bottom:10px;font-size:12px;text-align:center}
+ul{padding-left:0;list-style:none;font-size:11px;line-height:1.9}
+.use{margin-top:10px;font-size:10px;background:rgba(255,255,255,.1);padding:5px 8px;border-radius:6px;font-weight:bold}
+</style>
+<div class="compare">
+<div class="ctrl-card pd"><h2>PD Controller</h2><div class="formula">Kp·e + Kd·de/dt</div><ul><li>✓ Reduces overshoot</li><li>✗ Has steady-state error</li></ul><div class="use">High-speed systems</div></div>
+<div class="ctrl-card pid"><h2>PID ★</h2><div class="formula">Kp·e + Ki·∫e + Kd·de/dt</div><ul><li>✓ No steady-state error</li><li>✓ Best performance</li></ul><div class="use">Industrial processes</div></div>
+</div>`
+  },
+
+  {
+    id: 8,
+    title: "Routh's Array Method — Stability (Numerical)",
+    answer: `
+      <h3>// ROUTH'S ARRAY — WORKED EXAMPLE</h3>
+      <p>For characteristic equation: <strong>s⁴ + 2s³ + 3s² + 4s + 5 = 0</strong></p>
+      <p><strong>Step 1: Check necessary condition</strong> — All coefficients positive? ✓ Yes</p>
+      <p><strong>Step 2: Build Routh Array</strong></p>
+      <div class="highlight">
+        s⁴ | 1    3    5<br>
+        s³ | 2    4    0<br>
+        s² | 1    5    0   → [(2×3 - 1×4)/2 = 1, (2×5 - 1×0)/2 = 5]<br>
+        s¹ | -6   0       → [(1×4 - 2×5)/1 = -6]<br>
+        s⁰ | 5           → always last coeff
+      </div>
+      <p><strong>Step 3: Check first column signs:</strong> 1, 2, 1, <strong style="color:#f87171">-6</strong>, 5</p>
+      <p style="color:#f87171">→ Sign changes: + to - then - to +  = <strong>2 sign changes</strong></p>
+      <p style="color:#f87171">→ System is <strong>UNSTABLE</strong> with 2 roots in RHP</p>
+    `,
+    html: `<!-- Routh Array Step by Step -->
+<div class="routh-container">
+  <h2>Routh Array Step-by-Step</h2>
+  <p class="eq">s⁴ + 2s³ + 3s² + 4s + 5 = 0</p>
+  <table id="routhTable">
+    <thead><tr><th>Row</th><th>Col 1</th><th>Col 2</th><th>Col 3</th><th>Sign</th></tr></thead>
+    <tbody>
+      <tr><td>s⁴</td><td class="pos">1</td><td class="pos">3</td><td class="pos">5</td><td>+</td></tr>
+      <tr><td>s³</td><td class="pos">2</td><td class="pos">4</td><td>0</td><td>+</td></tr>
+      <tr><td>s²</td><td class="pos">1</td><td class="pos">5</td><td>0</td><td>+</td></tr>
+      <tr><td>s¹</td><td class="neg">-6</td><td>0</td><td></td><td>—</td></tr>
+      <tr><td>s⁰</td><td class="pos">5</td><td></td><td></td><td>+</td></tr>
+    </tbody>
+  </table>
+  <div class="verdict unstable">⚠ UNSTABLE — 2 Sign Changes → 2 Roots in RHP</div>
+</div>`,
+    css: `body {
+  font-family:sans-serif; display:flex;
+  justify-content:center; align-items:center;
+  min-height:100vh; background:#0d1117; color:#c9d1d9; margin:0;
+}
+.routh-container { text-align:center; padding:20px; }
+h2 { color:#58a6ff; margin-bottom:6px; }
+.eq { color:#8b949e; margin-bottom:16px; font-size:13px; }
+table { margin:0 auto 20px; border-collapse:collapse; }
+th,td { padding:10px 18px; border:1px solid #30363d; font-size:14px; }
+th { background:#161b22; color:#8b949e; }
+.pos  { color:#3fb950; font-weight:bold; }
+.neg  { color:#f85149; font-weight:bold; }
+.verdict {
+  display:inline-block; padding:12px 24px;
+  border-radius:8px; font-weight:bold; font-size:14px;
+}
+.unstable { background:#3d1517; border:1px solid #f85149; color:#f85149; }
+.stable   { background:#0d2e1a; border:1px solid #3fb950; color:#3fb950; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#0d1117;color:#c9d1d9;margin:0}
+.routh-container{text-align:center;padding:16px}
+h2{color:#58a6ff;margin-bottom:4px;font-size:18px}
+.eq{color:#8b949e;margin-bottom:12px;font-size:12px}
+table{margin:0 auto 16px;border-collapse:collapse}
+th,td{padding:8px 14px;border:1px solid #30363d;font-size:12px}
+th{background:#161b22;color:#8b949e}
+.pos{color:#3fb950;font-weight:bold}
+.neg{color:#f85149;font-weight:bold}
+.verdict{display:inline-block;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:12px}
+.unstable{background:#3d1517;border:1px solid #f85149;color:#f85149}
+</style>
+<div class="routh-container">
+<h2>Routh Array</h2>
+<p class="eq">s⁴ + 2s³ + 3s² + 4s + 5 = 0</p>
+<table>
+<thead><tr><th>Row</th><th>C1</th><th>C2</th><th>C3</th></tr></thead>
+<tbody>
+<tr><td>s⁴</td><td class="pos">1</td><td class="pos">3</td><td class="pos">5</td></tr>
+<tr><td>s³</td><td class="pos">2</td><td class="pos">4</td><td>0</td></tr>
+<tr><td>s²</td><td class="pos">1</td><td class="pos">5</td><td>0</td></tr>
+<tr><td>s¹</td><td class="neg">-6</td><td>0</td><td></td></tr>
+<tr><td>s⁰</td><td class="pos">5</td><td></td><td></td></tr>
+</tbody>
+</table>
+<div class="verdict unstable">⚠ UNSTABLE — 2 Sign Changes</div>
+</div>`
+  },
+
+  {
+    id: 9,
+    title: "Draw Block Diagram of Process Control System — State Function of Each Block",
+    answer: `
+      <h3>// PROCESS CONTROL SYSTEM</h3>
+      <p>A process control system automatically maintains a process variable at a desired set point.</p>
+      <p><strong>Blocks & Functions:</strong></p>
+      <ul>
+        <li><strong>Process/Plant:</strong> The equipment where the manufacturing takes place. Has one or more output variables to be controlled.</li>
+        <li><strong>Sensor/Measuring Element:</strong> Converts the output variable into a signal acceptable by the error detector. Present in the feedback path.</li>
+        <li><strong>Error Detector (Σ):</strong> Compares actual output with reference input. Output = e(t) = r(t) − b(t).</li>
+        <li><strong>Automatic Controller:</strong> Amplifies the error signal to a sufficient level and generates control action.</li>
+        <li><strong>Actuator/Control Element:</strong> Converts controller output into physical action (valve, motor, etc.).</li>
+      </ul>
+      <div class="highlight">r(t) → [Σ] → Controller → Actuator → Process → c(t) ↺ Sensor</div>
+    `,
+    html: `<!-- Process Control Block Diagram -->
+<div class="pcs-diagram">
+  <div class="row">
+    <div class="blk setpt">Set Point<br><small>r(t)</small></div>
+    <div class="arr">→</div>
+    <div class="blk errdet">Error<br>Detector<br><small>Σ</small></div>
+    <div class="arr">→</div>
+    <div class="blk ctrl">Auto<br>Controller</div>
+    <div class="arr">→</div>
+    <div class="blk act">Actuator</div>
+    <div class="arr">→</div>
+    <div class="blk proc">Process<br>/ Plant</div>
+    <div class="arr">→</div>
+    <div class="blk out">Output<br><small>c(t)</small></div>
+  </div>
+  <div class="feedback">
+    ←——————— Sensor / Measuring Element ——————————
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#fafafa;margin:0;
+}
+.pcs-diagram {
+  display:flex;flex-direction:column;
+  align-items:center;padding:20px;
+  background:#fff;border-radius:16px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+  max-width:700px;
+}
+.row {
+  display:flex;align-items:center;
+  gap:4px;flex-wrap:wrap;justify-content:center;
+}
+.blk {
+  padding:10px 12px;border-radius:8px;
+  text-align:center;font-size:11px;font-weight:bold;
+  min-width:64px;line-height:1.4;
+}
+.setpt { background:#dbeafe;color:#1e40af;border:2px solid #3b82f6; }
+.errdet{ background:#fef9c3;color:#713f12;border:2px solid #eab308;border-radius:50%;width:60px;height:60px;display:flex;align-items:center;justify-content:center;flex-direction:column; }
+.ctrl  { background:#ede9fe;color:#4c1d95;border:2px solid #7c3aed; }
+.act   { background:#fce7f3;color:#9d174d;border:2px solid #db2777; }
+.proc  { background:#d1fae5;color:#065f46;border:2px solid #059669; }
+.out   { background:#ffedd5;color:#7c2d12;border:2px solid #ea580c; }
+.arr   { font-size:18px;color:#6b7280; }
+.feedback {
+  margin-top:12px;font-size:12px;color:#dc2626;
+  font-weight:bold;border:2px dashed #dc2626;
+  padding:8px 16px;border-radius:8px;width:90%;text-align:center;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fafafa;margin:0}
+.pcs-diagram{display:flex;flex-direction:column;align-items:center;padding:16px;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);max-width:600px}
+.row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.blk{padding:8px 10px;border-radius:8px;text-align:center;font-size:10px;font-weight:bold;min-width:55px;line-height:1.4}
+.setpt{background:#dbeafe;color:#1e40af;border:2px solid #3b82f6}
+.errdet{background:#fef9c3;color:#713f12;border:2px solid #eab308;border-radius:50%;width:50px;height:50px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ctrl{background:#ede9fe;color:#4c1d95;border:2px solid #7c3aed}
+.act{background:#fce7f3;color:#9d174d;border:2px solid #db2777}
+.proc{background:#d1fae5;color:#065f46;border:2px solid #059669}
+.out{background:#ffedd5;color:#7c2d12;border:2px solid #ea580c}
+.arr{font-size:16px;color:#6b7280}
+.feedback{margin-top:10px;font-size:11px;color:#dc2626;font-weight:bold;border:2px dashed #dc2626;padding:6px 12px;border-radius:8px;width:85%;text-align:center}
+</style>
+<div class="pcs-diagram">
+<div class="row">
+<div class="blk setpt">Set Point</div>
+<div class="arr">→</div>
+<div class="blk errdet">Σ</div>
+<div class="arr">→</div>
+<div class="blk ctrl">Controller</div>
+<div class="arr">→</div>
+<div class="blk act">Actuator</div>
+<div class="arr">→</div>
+<div class="blk proc">Process</div>
+<div class="arr">→</div>
+<div class="blk out">Output</div>
+</div>
+<div class="feedback">←——— Sensor / Measuring Element ———</div>
+</div>`
+  },
+
+  {
+    id: 10,
+    title: "Potentiometer as Error Detector — Applications",
+    answer: `
+      <h3>// POTENTIOMETER AS ERROR DETECTOR</h3>
+      <p>A <strong>potentiometer</strong> is a resistive element used to convert angular/linear displacement into a voltage signal.</p>
+      <p><strong>Working Principle:</strong></p>
+      <ul>
+        <li>Two potentiometers are connected — one for reference (set point) and one for actual position.</li>
+        <li>Both are supplied with the same reference voltage Vr.</li>
+        <li>Output of each pot is proportional to its shaft position.</li>
+        <li>The <strong>error signal</strong> = V_reference − V_actual = e(t).</li>
+        <li>When both shafts are at the same angle, error = 0 V.</li>
+      </ul>
+      <div class="highlight">e(t) = V₁ − V₂ = Ks × (θ₁ − θ₂)</div>
+      <p>Where Ks = sensitivity of potentiometer (V/rad or V/mm)</p>
+      <p><strong>Two Applications:</strong></p>
+      <ol>
+        <li><strong>Antenna Positioning System:</strong> The antenna tracks a reference direction using pot error signals.</li>
+        <li><strong>Robot Arm Control:</strong> Joint angles of robot arm are compared with desired angles using potentiometers.</li>
+      </ol>
+    `,
+    html: `<!-- Potentiometer Error Detector Demo -->
+<div class="pot-demo">
+  <h2>Potentiometer Error Detector</h2>
+  <div class="pots">
+    <div class="pot-section">
+      <label>Reference θ₁</label>
+      <input type="range" id="theta1" min="0" max="180" value="90">
+      <div class="volt" id="v1">V₁ = 4.5V</div>
+    </div>
+    <div class="error-display">
+      <div class="error-label">Error Signal</div>
+      <div class="error-val" id="err">e = 0.0V</div>
+    </div>
+    <div class="pot-section">
+      <label>Actual θ₂</label>
+      <input type="range" id="theta2" min="0" max="180" value="90">
+      <div class="volt" id="v2">V₂ = 4.5V</div>
+    </div>
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#1e1e2e;margin:0;
+}
+.pot-demo {
+  background:#2a2a3e;border-radius:16px;
+  padding:24px;color:#cdd6f4;text-align:center;
+  width:360px;
+}
+h2 { color:#cba6f7;margin-bottom:20px;font-size:18px; }
+.pots { display:flex;align-items:center;gap:12px; }
+.pot-section { flex:1; }
+label { font-size:12px;color:#a6adc8;display:block;margin-bottom:6px; }
+input[type=range] { width:100%;cursor:pointer; }
+.volt { font-size:13px;font-weight:bold;color:#89dceb;margin-top:6px; }
+.error-display {
+  text-align:center;padding:12px;
+  background:#313244;border-radius:10px;
+  min-width:80px;
+}
+.error-label { font-size:10px;color:#a6adc8;margin-bottom:4px; }
+.error-val { font-size:18px;font-weight:bold;color:#f38ba8; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#1e1e2e;margin:0}
+.pot-demo{background:#2a2a3e;border-radius:16px;padding:20px;color:#cdd6f4;text-align:center;width:320px}
+h2{color:#cba6f7;margin-bottom:16px;font-size:16px}
+.pots{display:flex;align-items:center;gap:10px}
+.pot-section{flex:1}
+label{font-size:11px;color:#a6adc8;display:block;margin-bottom:4px}
+input[type=range]{width:100%;cursor:pointer}
+.volt{font-size:12px;font-weight:bold;color:#89dceb;margin-top:4px}
+.error-display{text-align:center;padding:10px;background:#313244;border-radius:10px;min-width:70px}
+.error-label{font-size:9px;color:#a6adc8;margin-bottom:4px}
+.error-val{font-size:16px;font-weight:bold;color:#f38ba8}
+</style>
+<div class="pot-demo">
+<h2>Potentiometer Error Detector</h2>
+<div class="pots">
+<div class="pot-section">
+<label>Reference θ₁</label>
+<input type="range" id="t1" min="0" max="180" value="90" oninput="upd()">
+<div class="volt" id="v1">V₁ = 4.5V</div>
+</div>
+<div class="error-display">
+<div class="error-label">Error</div>
+<div class="error-val" id="er">0.0V</div>
+</div>
+<div class="pot-section">
+<label>Actual θ₂</label>
+<input type="range" id="t2" min="0" max="180" value="90" oninput="upd()">
+<div class="volt" id="v2">V₂ = 4.5V</div>
+</div>
+</div>
+</div>
+<script>
+function upd(){
+var t1=document.getElementById('t1').value;
+var t2=document.getElementById('t2').value;
+var v1=(t1/180*9).toFixed(1);
+var v2=(t2/180*9).toFixed(1);
+var e=(v1-v2).toFixed(2);
+document.getElementById('v1').textContent='V₁ = '+v1+'V';
+document.getElementById('v2').textContent='V₂ = '+v2+'V';
+document.getElementById('er').textContent=e+'V';
+document.getElementById('er').style.color=e==0?'#a6e3a1':'#f38ba8';
+}
+<\/script>`
+  },
+
+  {
+    id: 11,
+    title: "Compare Stepper Motor and DC Servomotor (6 Points)",
+    answer: `
+      <h3>// STEPPER vs DC SERVOMOTOR</h3>
+      <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px">
+        <tr style="background:rgba(245,197,24,0.1)">
+          <th style="padding:8px;border:1px solid #333;color:#f5c518">Parameter</th>
+          <th style="padding:8px;border:1px solid #333;color:#4ade80">Stepper Motor</th>
+          <th style="padding:8px;border:1px solid #333;color:#60a5fa">DC Servo Motor</th>
+        </tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Control</td><td style="padding:7px;border:1px solid #222">Open loop</td><td style="padding:7px;border:1px solid #222">Closed loop</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Feedback</td><td style="padding:7px;border:1px solid #222">Not required</td><td style="padding:7px;border:1px solid #222">Required (encoder)</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Accuracy</td><td style="padding:7px;border:1px solid #222">Step-by-step (fixed)</td><td style="padding:7px;border:1px solid #222">High (continuous)</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Speed</td><td style="padding:7px;border:1px solid #222">Low–medium</td><td style="padding:7px;border:1px solid #222">High speed possible</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Torque</td><td style="padding:7px;border:1px solid #222">Decreases at high speed</td><td style="padding:7px;border:1px solid #222">Consistent torque</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Cost</td><td style="padding:7px;border:1px solid #222">Cheaper</td><td style="padding:7px;border:1px solid #222">More expensive</td></tr>
+        <tr><td style="padding:7px;border:1px solid #222;color:#888">Application</td><td style="padding:7px;border:1px solid #222">3D printers, CNC</td><td style="padding:7px;border:1px solid #222">Robots, machine tools</td></tr>
+      </table>
+    `,
+    html: `<!-- Stepper vs DC Servo Comparison -->
+<div class="motor-compare">
+  <div class="motor-card stepper">
+    <div class="motor-icon">⚙</div>
+    <h3>Stepper Motor</h3>
+    <ul>
+      <li>Open loop</li>
+      <li>No feedback needed</li>
+      <li>Fixed step angle</li>
+      <li>Low-medium speed</li>
+      <li>Cheaper</li>
+      <li>Torque drops at high RPM</li>
+    </ul>
+    <div class="use-case">3D Printers, CNC, Clocks</div>
+  </div>
+  <div class="vs">VS</div>
+  <div class="motor-card servo">
+    <div class="motor-icon">🔄</div>
+    <h3>DC Servomotor</h3>
+    <ul>
+      <li>Closed loop</li>
+      <li>Encoder feedback</li>
+      <li>Continuous rotation</li>
+      <li>High speed</li>
+      <li>Expensive</li>
+      <li>Consistent torque</li>
+    </ul>
+    <div class="use-case">Robots, CNC, Autopilot</div>
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#18181b;margin:0;
+}
+.motor-compare {
+  display:flex;align-items:center;
+  gap:16px;flex-wrap:wrap;padding:16px;
+  justify-content:center;
+}
+.motor-card {
+  width:180px;padding:20px;border-radius:16px;
+  text-align:center;color:#fff;
+}
+.stepper { background:linear-gradient(160deg,#7e22ce,#4c1d95); }
+.servo   { background:linear-gradient(160deg,#0369a1,#083344); }
+.motor-icon { font-size:32px;margin-bottom:8px; }
+h3 { margin-bottom:12px;font-size:15px; }
+ul { list-style:none;padding:0;font-size:12px;text-align:left;line-height:2;opacity:0.9; }
+.use-case {
+  margin-top:12px;font-size:10px;
+  background:rgba(255,255,255,0.15);
+  padding:4px 8px;border-radius:6px;font-weight:bold;
+}
+.vs {
+  font-size:24px;font-weight:900;
+  color:#f5c518;
+  background:#27272a;
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#18181b;margin:0}
+.motor-compare{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;justify-content:center}
+.motor-card{width:160px;padding:16px;border-radius:16px;text-align:center;color:#fff}
+.stepper{background:linear-gradient(160deg,#7e22ce,#4c1d95)}
+.servo{background:linear-gradient(160deg,#0369a1,#083344)}
+.motor-icon{font-size:28px;margin-bottom:6px}
+h3{margin-bottom:10px;font-size:13px}
+ul{list-style:none;padding:0;font-size:11px;text-align:left;line-height:1.9;opacity:.9}
+.use-case{margin-top:10px;font-size:9px;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:6px;font-weight:bold}
+.vs{font-size:20px;font-weight:900;color:#f5c518;background:#27272a;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+</style>
+<div class="motor-compare">
+<div class="motor-card stepper"><div class="motor-icon">⚙</div><h3>Stepper</h3><ul><li>Open loop</li><li>No feedback</li><li>Fixed steps</li><li>Cheaper</li></ul><div class="use-case">3D Printers, CNC</div></div>
+<div class="vs">VS</div>
+<div class="motor-card servo"><div class="motor-icon">🔄</div><h3>DC Servo</h3><ul><li>Closed loop</li><li>Encoder fb</li><li>Continuous</li><li>High speed</li></ul><div class="use-case">Robots, Autopilot</div></div>
+</div>`
+  },
+
+  {
+    id: 12,
+    title: "Find Range of K for Stability using Routh's Array",
+    answer: `
+      <h3>// RANGE OF K FOR STABILITY</h3>
+      <p>Given: Unity feedback system with G(s) = K / [s(s+1)(s+2)]</p>
+      <p><strong>Step 1: Characteristic Equation</strong></p>
+      <p>1 + G(s)H(s) = 0</p>
+      <div class="highlight">s(s+1)(s+2) + K = 0<br>s³ + 3s² + 2s + K = 0</div>
+      <p><strong>Step 2: Build Routh Array</strong></p>
+      <div class="highlight">
+        s³ | 1    2<br>
+        s² | 3    K<br>
+        s¹ | (6-K)/3    0<br>
+        s⁰ | K
+      </div>
+      <p><strong>Step 3: For Stability, all first column > 0:</strong></p>
+      <ul>
+        <li>K > 0</li>
+        <li>(6−K)/3 > 0 → K &lt; 6</li>
+      </ul>
+      <div class="highlight" style="color:#4ade80">∴ 0 &lt; K &lt; 6 for System to be STABLE</div>
+    `,
+    html: `<!-- K Range Stability Finder -->
+<div class="k-finder">
+  <h2>K Range for Stability</h2>
+  <p class="sys">G(s) = K / [s(s+1)(s+2)]</p>
+  <div class="slider-section">
+    <label>Try different values of K:</label>
+    <input type="range" id="kSlider" min="0" max="10" step="0.1" value="3">
+    <div class="k-display">K = <span id="kDisplay">3.0</span></div>
+  </div>
+  <div id="stabilityResult" class="result stable">✓ STABLE (0 &lt; K &lt; 6)</div>
+  <div class="routh-mini">
+    <div class="row-r"><span>s³</span><span>1</span><span>2</span></div>
+    <div class="row-r"><span>s²</span><span>3</span><span id="kInArr">3</span></div>
+    <div class="row-r"><span>s¹</span><span id="calcRow">1.0</span><span>0</span></div>
+    <div class="row-r"><span>s⁰</span><span id="kLast">3</span></div>
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#0f172a;color:#e2e8f0;margin:0;
+}
+.k-finder {
+  text-align:center;padding:24px;
+  background:#1e293b;border-radius:16px;
+  width:300px;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+h2 { color:#38bdf8;margin-bottom:6px;font-size:18px; }
+.sys { color:#94a3b8;font-size:12px;margin-bottom:16px; }
+label { font-size:12px;color:#94a3b8; }
+input[type=range] { width:100%;margin:8px 0; }
+.k-display { font-size:20px;font-weight:bold;color:#f0abfc;margin-bottom:12px; }
+.result {
+  padding:10px;border-radius:8px;font-weight:bold;
+  margin-bottom:16px;font-size:13px;
+}
+.stable   { background:#0d2e1a;border:1px solid #4ade80;color:#4ade80; }
+.unstable { background:#3d1517;border:1px solid #f87171;color:#f87171; }
+.routh-mini { text-align:left; }
+.row-r {
+  display:flex;gap:16px;padding:6px 10px;
+  border-bottom:1px solid #334155;font-size:13px;
+  font-family:monospace;
+}
+.row-r span:first-child { color:#94a3b8;width:24px; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#0f172a;color:#e2e8f0;margin:0}
+.k-finder{text-align:center;padding:20px;background:#1e293b;border-radius:16px;width:260px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+h2{color:#38bdf8;margin-bottom:4px;font-size:16px}
+.sys{color:#94a3b8;font-size:11px;margin-bottom:12px}
+label{font-size:11px;color:#94a3b8}
+input[type=range]{width:100%;margin:6px 0}
+.k-display{font-size:18px;font-weight:bold;color:#f0abfc;margin-bottom:10px}
+.result{padding:8px;border-radius:8px;font-weight:bold;margin-bottom:12px;font-size:12px}
+.stable{background:#0d2e1a;border:1px solid #4ade80;color:#4ade80}
+.unstable{background:#3d1517;border:1px solid #f87171;color:#f87171}
+</style>
+<div class="k-finder">
+<h2>K Range for Stability</h2>
+<p class="sys">G(s) = K / [s(s+1)(s+2)]</p>
+<label>Try K values:</label>
+<input type="range" id="kSlider" min="0" max="10" step="0.1" value="3" oninput="upd(this.value)">
+<div class="k-display">K = <span id="kD">3.0</span></div>
+<div class="result" id="res" style="background:#0d2e1a;border:1px solid #4ade80;color:#4ade80">✓ STABLE (0 &lt; K &lt; 6)</div>
+</div>
+<script>
+function upd(v){
+v=parseFloat(v);
+document.getElementById('kD').textContent=v.toFixed(1);
+var r=document.getElementById('res');
+if(v>0&&v<6){r.style.background='#0d2e1a';r.style.border='1px solid #4ade80';r.style.color='#4ade80';r.textContent='✓ STABLE (0 < K < 6)';}
+else{r.style.background='#3d1517';r.style.border='1px solid #f87171';r.style.color='#f87171';r.textContent='✗ UNSTABLE — K out of range';}
+}
+<\/script>`
+  },
+
+  {
+    id: 13,
+    title: "Explain Working of Rotary Encoder — Applications",
+    answer: `
+      <h3>// ROTARY ENCODER</h3>
+      <p>A <strong>rotary encoder</strong> is a sensor that converts the <strong>rotational motion</strong> of a shaft into a digital/electrical signal to measure position, speed, and direction.</p>
+      <p><strong>Types:</strong></p>
+      <ul>
+        <li><strong>Absolute Encoder:</strong> Gives a unique digital code for each shaft position. Power-off memory retained.</li>
+        <li><strong>Incremental Encoder:</strong> Generates pulses as the shaft rotates. Counts pulses to determine position/speed.</li>
+      </ul>
+      <p><strong>Construction:</strong> Consists of a rotating disc with slots, a light source (LED), and a photodetector. As the disc rotates, light pulses are generated and counted.</p>
+      <p><strong>Working:</strong></p>
+      <ul>
+        <li>LED shines through slots in the rotating disc.</li>
+        <li>Photodetector detects light pulses.</li>
+        <li>Pulses are counted and converted to position/speed data.</li>
+      </ul>
+      <p><strong>Applications:</strong> Motor control, Robotics, CNC machines, Industrial Automation, Elevators.</p>
+    `,
+    html: `<!-- Rotary Encoder Simulator -->
+<div class="encoder-sim">
+  <h2>Rotary Encoder Simulator</h2>
+  <div class="disc-wrapper">
+    <div class="disc" id="disc">
+      <div class="slot"></div><div class="slot"></div>
+      <div class="slot"></div><div class="slot"></div>
+      <div class="slot"></div><div class="slot"></div>
+      <div class="slot"></div><div class="slot"></div>
+      <div class="center"></div>
+    </div>
+    <div class="led-beam"></div>
+  </div>
+  <div class="data-row">
+    <div class="data-box"><div class="data-label">Pulses</div><div class="data-val" id="pulses">0</div></div>
+    <div class="data-box"><div class="data-label">Angle</div><div class="data-val" id="angle">0°</div></div>
+    <div class="data-box"><div class="data-label">Speed</div><div class="data-val" id="speed">0 RPM</div></div>
+  </div>
+  <button id="spinBtn" onclick="startSpin()">▶ Spin</button>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#111;color:#e2e8f0;margin:0;
+}
+.encoder-sim {
+  background:#1a1a2e;border-radius:20px;
+  padding:24px;text-align:center;width:300px;
+}
+h2 { color:#a78bfa;margin-bottom:16px; }
+.disc-wrapper { position:relative;display:inline-block;margin-bottom:16px; }
+.disc {
+  width:120px;height:120px;border-radius:50%;
+  background:#374151;border:3px solid #6b7280;
+  position:relative;display:flex;align-items:center;
+  justify-content:center;transition:transform 0.05s;
+}
+.slot {
+  position:absolute;width:12px;height:28px;
+  background:#000;border-radius:3px;
+  top:8px;left:50%;transform:translateX(-50%);
+  transform-origin:60px 52px;
+}
+.slot:nth-child(2) { transform:translateX(-50%) rotate(45deg); }
+.slot:nth-child(3) { transform:translateX(-50%) rotate(90deg); }
+.slot:nth-child(4) { transform:translateX(-50%) rotate(135deg); }
+.slot:nth-child(5) { transform:translateX(-50%) rotate(180deg); }
+.slot:nth-child(6) { transform:translateX(-50%) rotate(225deg); }
+.slot:nth-child(7) { transform:translateX(-50%) rotate(270deg); }
+.slot:nth-child(8) { transform:translateX(-50%) rotate(315deg); }
+.center { width:16px;height:16px;background:#a78bfa;border-radius:50%;z-index:1; }
+.data-row { display:flex;gap:8px;margin-bottom:16px; }
+.data-box { flex:1;background:#2d2d44;border-radius:10px;padding:10px; }
+.data-label { font-size:10px;color:#94a3b8;margin-bottom:4px; }
+.data-val { font-size:18px;font-weight:bold;color:#a78bfa; }
+button {
+  background:#7c3aed;color:#fff;border:none;
+  padding:10px 24px;border-radius:8px;cursor:pointer;
+  font-size:14px;font-weight:bold;
+}
+button:hover { background:#6d28d9; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#111;color:#e2e8f0;margin:0}
+.encoder-sim{background:#1a1a2e;border-radius:20px;padding:20px;text-align:center;width:280px}
+h2{color:#a78bfa;margin-bottom:12px;font-size:16px}
+.disc{width:100px;height:100px;border-radius:50%;background:#374151;border:3px solid #6b7280;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;transition:transform 0.1s}
+.center-dot{width:14px;height:14px;background:#a78bfa;border-radius:50%}
+.data-row{display:flex;gap:8px;margin-bottom:12px}
+.data-box{flex:1;background:#2d2d44;border-radius:8px;padding:8px}
+.data-label{font-size:9px;color:#94a3b8;margin-bottom:4px}
+.data-val{font-size:16px;font-weight:bold;color:#a78bfa}
+button{background:#7c3aed;color:#fff;border:none;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold}
+</style>
+<div class="encoder-sim">
+<h2>Rotary Encoder Sim</h2>
+<div class="disc" id="disc"><div class="center-dot"></div></div>
+<div class="data-row">
+<div class="data-box"><div class="data-label">Pulses</div><div class="data-val" id="p">0</div></div>
+<div class="data-box"><div class="data-label">Angle</div><div class="data-val" id="a">0°</div></div>
+<div class="data-box"><div class="data-label">RPM</div><div class="data-val" id="r">0</div></div>
+</div>
+<button onclick="spin()">▶ Spin</button>
+</div>
+<script>
+var angle=0,pulses=0,interval=null;
+function spin(){
+if(interval){clearInterval(interval);interval=null;return;}
+interval=setInterval(function(){
+angle=(angle+9)%360;
+pulses+=Math.floor(Math.random()*2+1);
+document.getElementById('disc').style.transform='rotate('+angle+'deg)';
+document.getElementById('p').textContent=pulses;
+document.getElementById('a').textContent=angle+'°';
+document.getElementById('r').textContent='120';
+},80);
+}
+<\/script>`
+  },
+
+  {
+    id: 14,
+    title: "Block Diagram of DC Servo System",
+    answer: `
+      <h3>// DC SERVO SYSTEM</h3>
+      <p>A <strong>DC Servo System</strong> is a closed-loop control system that uses a DC motor as the actuator to control position, velocity, or torque precisely.</p>
+      <p><strong>Components:</strong></p>
+      <ul>
+        <li><strong>Reference Input (r):</strong> The desired output position/speed.</li>
+        <li><strong>Error Detector:</strong> Compares reference with feedback. Usually a potentiometer or encoder.</li>
+        <li><strong>Amplifier:</strong> Amplifies the error signal to drive the motor.</li>
+        <li><strong>DC Motor:</strong> Converts electrical energy to mechanical motion.</li>
+        <li><strong>Load/Plant:</strong> The mechanical system being driven.</li>
+        <li><strong>Tachogenerator/Encoder:</strong> Feedback device for velocity/position.</li>
+      </ul>
+      <div class="highlight">r(t) → [Σ] → Amplifier → DC Motor → Load → c(t)<br>↑_________________Tachogenerator/Encoder_____↑</div>
+      <p>The DC servo system provides <strong>accurate position control</strong> with fast response and is used in robotics, CNC, and aerospace.</p>
+    `,
+    html: `<!-- DC Servo System Diagram -->
+<div class="dc-servo">
+  <h2>DC Servo System</h2>
+  <div class="diagram">
+    <div class="blk ref">Ref<br><small>r(t)</small></div>
+    <div class="arr">→</div>
+    <div class="blk sum">Σ</div>
+    <div class="arr">→</div>
+    <div class="blk amp">Amp</div>
+    <div class="arr">→</div>
+    <div class="blk motor">DC Motor<br>🔄</div>
+    <div class="arr">→</div>
+    <div class="blk load">Load</div>
+    <div class="arr">→</div>
+    <div class="blk out">Output<br><small>c(t)</small></div>
+  </div>
+  <div class="fb-path">
+    ←—— Tachogenerator / Encoder (Feedback) ——
+  </div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#fdf4ff;margin:0;
+}
+.dc-servo {
+  background:#fff;border-radius:16px;
+  padding:24px;box-shadow:0 4px 24px rgba(0,0,0,0.12);
+  max-width:680px;text-align:center;
+}
+h2 { color:#7e22ce;margin-bottom:20px; }
+.diagram {
+  display:flex;align-items:center;
+  gap:6px;flex-wrap:wrap;justify-content:center;
+}
+.blk {
+  padding:10px 12px;border-radius:8px;
+  font-size:11px;font-weight:bold;text-align:center;
+  min-width:60px;line-height:1.4;
+}
+.ref   { background:#ede9fe;color:#6d28d9;border:2px solid #a78bfa; }
+.sum   { background:#fef9c3;color:#713f12;border:2px solid #eab308;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center; }
+.amp   { background:#fce7f3;color:#9d174d;border:2px solid #ec4899; }
+.motor { background:#dbeafe;color:#1d4ed8;border:2px solid #3b82f6; }
+.load  { background:#d1fae5;color:#065f46;border:2px solid #10b981; }
+.out   { background:#ffedd5;color:#7c2d12;border:2px solid #f97316; }
+.arr   { font-size:18px;color:#6b7280; }
+.fb-path {
+  margin-top:12px;font-size:12px;
+  color:#7e22ce;font-weight:bold;
+  border:2px dashed #a78bfa;border-radius:8px;padding:8px;
+}`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fdf4ff;margin:0}
+.dc-servo{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.12);max-width:600px;text-align:center}
+h2{color:#7e22ce;margin-bottom:16px;font-size:16px}
+.diagram{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.blk{padding:8px 10px;border-radius:8px;font-size:10px;font-weight:bold;text-align:center;min-width:52px;line-height:1.4}
+.ref{background:#ede9fe;color:#6d28d9;border:2px solid #a78bfa}
+.sum{background:#fef9c3;color:#713f12;border:2px solid #eab308;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.amp{background:#fce7f3;color:#9d174d;border:2px solid #ec4899}
+.motor{background:#dbeafe;color:#1d4ed8;border:2px solid #3b82f6}
+.load{background:#d1fae5;color:#065f46;border:2px solid #10b981}
+.out{background:#ffedd5;color:#7c2d12;border:2px solid #f97316}
+.arr{font-size:16px;color:#6b7280}
+.fb-path{margin-top:10px;font-size:11px;color:#7e22ce;font-weight:bold;border:2px dashed #a78bfa;border-radius:8px;padding:6px}
+</style>
+<div class="dc-servo">
+<h2>DC Servo System</h2>
+<div class="diagram">
+<div class="blk ref">Ref</div>
+<div class="arr">→</div>
+<div class="blk sum">Σ</div>
+<div class="arr">→</div>
+<div class="blk amp">Amp</div>
+<div class="arr">→</div>
+<div class="blk motor">DC Motor</div>
+<div class="arr">→</div>
+<div class="blk load">Load</div>
+<div class="arr">→</div>
+<div class="blk out">Output</div>
+</div>
+<div class="fb-path">←——— Tachogenerator / Encoder ———</div>
+</div>`
+  },
+
+  {
+    id: 15,
+    title: "Routh's Array — Stability of S⁵ + 2S⁴ + 2S³ + 4S² + S + 2 = 0",
+    answer: `
+      <h3>// ROUTH'S ARRAY — Q15</h3>
+      <p>Characteristic equation: <strong>s⁵ + 2s⁴ + 2s³ + 4s² + s + 2 = 0</strong></p>
+      <p><strong>Step 1: Check — all coefficients positive? ✓ Yes</strong></p>
+      <p><strong>Step 2: Build Routh Array</strong></p>
+      <div class="highlight">
+        s⁵ | 1    2    1<br>
+        s⁴ | 2    4    2<br>
+        s³ | 0    0    0  ← All-Zero Row! (Special Case)<br>
+      </div>
+      <p>When an entire row is zero, form the <strong>Auxiliary Equation</strong> from the row above:</p>
+      <div class="highlight">A(s) = 2s⁴ + 4s² + 2<br>dA/ds = 8s³ + 8s</div>
+      <p>Replace s³ row with coefficients: 8, 8, 0</p>
+      <div class="highlight">
+        s³ | 8    8    0<br>
+        s² | 3    2    0<br>
+        s¹ | 2.67  0<br>
+        s⁰ | 2
+      </div>
+      <p><strong>Step 3: First column signs: 1, 2, 8, 3, 2.67, 2</strong></p>
+      <p style="color:#4ade80">→ No sign changes → System is <strong>Marginally Stable</strong> (roots on jω-axis)</p>
+    `,
+    html: `<!-- Q15 Full Routh Array -->
+<div class="routh15">
+  <h2>Q15 — Routh Array (All-Zero Row)</h2>
+  <p class="eq">s⁵ + 2s⁴ + 2s³ + 4s² + s + 2 = 0</p>
+  <table>
+    <thead><tr><th>Row</th><th>C1</th><th>C2</th><th>C3</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>s⁵</td><td class="pos">1</td><td class="pos">2</td><td class="pos">1</td><td></td></tr>
+      <tr><td>s⁴</td><td class="pos">2</td><td class="pos">4</td><td class="pos">2</td><td class="note">Aux row</td></tr>
+      <tr class="zero-row"><td>s³</td><td class="warn">0</td><td class="warn">0</td><td class="warn">0</td><td class="note warn">All-Zero!</td></tr>
+      <tr><td>s³*</td><td class="pos">8</td><td class="pos">8</td><td>0</td><td class="note">dA/ds</td></tr>
+      <tr><td>s²</td><td class="pos">3</td><td class="pos">2</td><td>0</td><td></td></tr>
+      <tr><td>s¹</td><td class="pos">2.67</td><td>0</td><td></td><td></td></tr>
+      <tr><td>s⁰</td><td class="pos">2</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="verdict marginal">~ Marginally Stable — No Sign Changes, Roots on jω-axis</div>
+</div>`,
+    css: `body {
+  font-family:sans-serif;display:flex;
+  justify-content:center;align-items:center;
+  min-height:100vh;background:#0d1117;color:#c9d1d9;margin:0;
+}
+.routh15 { text-align:center;padding:20px; }
+h2 { color:#79c0ff;margin-bottom:6px;font-size:16px; }
+.eq { color:#8b949e;margin-bottom:16px;font-size:13px; }
+table { margin:0 auto 20px;border-collapse:collapse; }
+th,td { padding:8px 16px;border:1px solid #30363d;font-size:13px; }
+th { background:#161b22;color:#8b949e; }
+.pos  { color:#3fb950;font-weight:bold; }
+.warn { color:#f0883e;font-weight:bold; }
+.note { font-size:11px;color:#8b949e; }
+.zero-row { background:#1a1209; }
+.verdict {
+  display:inline-block;padding:12px 24px;
+  border-radius:8px;font-weight:bold;font-size:13px;
+}
+.marginal { background:#1a1a09;border:1px solid #f0e68c;color:#f0e68c; }`,
+    preview: `<style>
+body{font-family:sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#0d1117;color:#c9d1d9;margin:0}
+.routh15{text-align:center;padding:16px}
+h2{color:#79c0ff;margin-bottom:4px;font-size:15px}
+.eq{color:#8b949e;margin-bottom:12px;font-size:11px}
+table{margin:0 auto 14px;border-collapse:collapse}
+th,td{padding:6px 12px;border:1px solid #30363d;font-size:11px}
+th{background:#161b22;color:#8b949e}
+.pos{color:#3fb950;font-weight:bold}
+.warn{color:#f0883e;font-weight:bold}
+.note{font-size:9px;color:#8b949e}
+.zero-row{background:#1a1209}
+.verdict{display:inline-block;padding:10px 20px;border-radius:8px;font-weight:bold;font-size:12px}
+.marginal{background:#1a1a09;border:1px solid #f0e68c;color:#f0e68c}
+</style>
+<div class="routh15">
+<h2>Q15 — All-Zero Row Case</h2>
+<p class="eq">s⁵ + 2s⁴ + 2s³ + 4s² + s + 2 = 0</p>
+<table>
+<thead><tr><th>Row</th><th>C1</th><th>C2</th><th>C3</th></tr></thead>
+<tbody>
+<tr><td>s⁵</td><td class="pos">1</td><td class="pos">2</td><td class="pos">1</td></tr>
+<tr><td>s⁴</td><td class="pos">2</td><td class="pos">4</td><td class="pos">2</td></tr>
+<tr class="zero-row"><td>s³</td><td class="warn">0</td><td class="warn">0</td><td class="note warn">All-Zero!</td></tr>
+<tr><td>s³*</td><td class="pos">8</td><td class="pos">8</td><td>0</td></tr>
+<tr><td>s²</td><td class="pos">3</td><td class="pos">2</td><td></td></tr>
+<tr><td>s¹</td><td class="pos">2.67</td><td>0</td><td></td></tr>
+<tr><td>s⁰</td><td class="pos">2</td><td></td><td></td></tr>
+</tbody>
+</table>
+<div class="verdict marginal">~ Marginally Stable</div>
+</div>`
+  }
+];
+
+// ─────────────────────────────────────────────
+// BUILD UI
+// ─────────────────────────────────────────────
+const qList = document.getElementById('qList');
+const mainArea = document.getElementById('mainArea');
+let currentQ = 0;
+
+questions.forEach((q, i) => {
+  // sidebar button
+  const btn = document.createElement('button');
+  btn.className = 'q-btn' + (i === 0 ? ' active' : '');
+  btn.innerHTML = `<span class="num">${q.id}</span>${q.title.substring(0, 28)}…`;
+  btn.onclick = () => showQ(i);
+  qList.appendChild(btn);
+
+  // card
+  const card = document.createElement('div');
+  card.className = 'q-card' + (i === 0 ? ' visible' : '');
+  card.id = `card-${i}`;
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-number">Q${q.id}</div>
+      <div class="q-title">${q.title}</div>
+    </div>
+
+    <div class="option-tabs">
+      <button class="opt-tab answer-tab active" onclick="showTab(${i},'ans',this)">A — Answer</button>
+      <button class="opt-tab html-tab" onclick="showTab(${i},'html',this)">B — HTML Code</button>
+      <button class="opt-tab css-tab" onclick="showTab(${i},'css',this)">C — CSS Code</button>
+    </div>
+
+    <div class="opt-panel visible" id="panel-${i}-ans">
+      <div class="answer-box">${q.answer}</div>
+    </div>
+
+    <div class="opt-panel" id="panel-${i}-html">
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="lang-badge html">HTML</span>
+        </div>
+        <pre><code>${escHtml(q.html)}</code></pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-header">// LIVE PREVIEW</div>
+        <iframe srcdoc="${escAttr(q.preview)}" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="opt-panel" id="panel-${i}-css">
+      <div class="code-panel">
+        <div class="code-header">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="lang-badge css">CSS</span>
+        </div>
+        <pre><code>${escHtml(q.css)}</code></pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-header">// LIVE PREVIEW</div>
+        <iframe srcdoc="${escAttr(q.preview)}" loading="lazy"></iframe>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      ${i > 0 ? `<button class="nav-btn" onclick="showQ(${i-1})">← Prev</button>` : ''}
+      ${i < questions.length-1 ? `<button class="nav-btn primary" onclick="showQ(${i+1})">Next →</button>` : '<span style="color:var(--accent);font-family:var(--mono);font-size:12px;padding:10px">🎉 All Done!</span>'}
+    </div>
+  `;
+
+  mainArea.appendChild(card);
+});
+
+function showQ(idx) {
+  document.querySelectorAll('.q-card').forEach((c,i) => c.classList.toggle('visible', i === idx));
+  document.querySelectorAll('.q-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+  currentQ = idx;
+  document.getElementById('progressFill').style.width = (((idx+1)/questions.length)*100) + '%';
+  mainArea.scrollTop = 0;
+}
+
+function showTab(qi, tab, btn) {
+  ['ans','html','css'].forEach(t => {
+    document.getElementById(`panel-${qi}-${t}`)?.classList.toggle('visible', t === tab);
+  });
+  btn.closest('.option-tabs').querySelectorAll('.opt-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escAttr(s) {
+  return s.replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+</body>
+</html>
